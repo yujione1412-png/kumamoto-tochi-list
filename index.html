@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>熊本土地リスト v1.6.11</title>
+<title>熊本土地リスト v1.6.12</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2e6b30">
 <link rel="icon" href="./icons/icon-192.png">
@@ -84,7 +84,7 @@
 <body>
 <header>
   <h1>熊本土地リスト</h1>
-  <span class="ver" id="verInfo">v1.6.11</span>
+  <span class="ver" id="verInfo">v1.6.12</span>
 </header>
 <div class="bar">
   <button class="toggle" id="toggleBtn">🔍 検索・絞り込み</button>
@@ -115,7 +115,7 @@
   </div>
   <div class="row" style="margin-top:8px;">
     <select id="favDeg"><option value="">候補の度合い：すべて</option><option>大</option><option>まぁまぁ</option><option>ワンチャン</option></select>
-    <select id="exReason"><option value="">候補外の理由：すべて</option><option>論外</option><option>エリア</option><option>道</option><option>高低差</option><option>金額</option><option>その他</option></select>
+    <select id="exReason"><option value="">候補外の理由：すべて</option><option>論外</option><option>エリア</option><option>道</option><option>高低差</option><option>金額</option><option>在庫数</option><option>その他</option></select>
   </div>
   <div class="row" style="margin-top:8px;">
     <label class="chk"><input type="checkbox" id="onlyRank"> おすすめ・次点のみ</label>
@@ -137,7 +137,7 @@
   ・学校までの距離は町名の代表点からの目安です。番地によって校区も距離も変わります。<br>
   ・「約○区画」は1区画あたり約28坪で単純に割った目安です。実際に分けられるかは土地の形と道路の付き方で変わります。<br>
   ・「📍地図」は、各サイトの物件ページが持っている位置情報（緯度・経度）を使ってGoogleマップを開きます。位置情報が取れた<span id="ftPin"></span>件は土地の場所にピンが立ちます。サイト側に位置情報が登録されていなかった<span id="ftNoPin"></span>件は「📍地図（目安）」と表示され、町名の中心あたりを開きます。<br>
-  ・お気に入り（☆）・候補外・メモは、この端末の中だけに保存されます。☆を押すと候補の度合い（大・まぁまぁ・ワンチャン）、「候補外」を押すと理由（論外・エリア・道・高低差・金額・その他）を選べます。検索では、度合い・理由・掲載サイト・掲載会社でも絞り込めます（理由を選ぶと、その理由の候補外が表示されます）。各物件の「📝メモ」ボタンから、その物件だけのメモを残せます（一覧では1行だけ表示され、続きは「…」で省略されます）。候補外は通常は表示されず、「検索・絞り込み」の中の「候補外も表示」で見られます。<br>
+  ・お気に入り（☆）・候補外・メモは、この端末の中だけに保存されます。☆を押すと候補の度合い（大・まぁまぁ・ワンチャン）、「候補外」を押すと理由（論外・エリア・道・高低差・金額・在庫数・その他）を選べます。検索では、度合い・理由・掲載サイト・掲載会社でも絞り込めます（理由を選ぶと、その理由の候補外が表示されます）。各物件の「📝メモ」ボタンから、その物件だけのメモを残せます（一覧では1行だけ表示され、続きは「…」で省略されます）。候補外は通常は表示されず、「検索・絞り込み」の中の「候補外も表示」で見られます。<br>
   ・情報取得日は、その物件の情報を集めた日です。最新の追加は<span id="ftLatest"></span>です。「新着」の表示は、一番新しい情報取得日から3日以内の物件につきます。新着フィルターは今日の日付と比べて絞り込みます。<br>
   ・掲載終了の物件は通常は表示されず、「検索・絞り込み」の中の「掲載終了も表示」「掲載終了のみ表示」で見られます。価格が変わった物件には、値下げ・値上げの幅のバッジと、変更前の価格・確認日を表示します。全物件の価格・掲載状況は週1回まとめて再確認しています。<br>
   ・「区域要確認」のバッジが付いた物件は、市街化調整区域でないかどうかがまだ確認できていない物件です。検討する前に、物件ページや掲載会社で必ず確認してください。<br>
@@ -243,7 +243,7 @@ function render(){
       + (memos[d.url] ? '<div class="memo" data-memoview="1" title="タップで編集"><b>📝メモ：</b>'+esc(memos[d.url])+'</div>' : "")
       + '<div class="memoedit" style="display:none"><textarea placeholder="例：道が狭い、立地が悪い、在庫が減ったら可能性あり">'+(memos[d.url]?esc(memos[d.url]):"")+'</textarea><div class="mrow"><button class="save" data-memosave="'+d.url+'">保存</button><button data-memocancel="1">キャンセル</button>'+(memos[d.url]?'<button data-memodel="'+d.url+'">削除</button>':"")+'</div></div>'
       + '<div class="choice" data-favpanel="1" style="display:none"><div class="chlabel">候補の度合いを選んでください</div><div class="chips">'+["大","まぁまぁ","ワンチャン"].map(g=>'<button data-favdeg="'+g+'"'+(favs[d.url]===g?' class="cur"':"")+'>'+g+'</button>').join("")+(hasFav(d.url)?'<button class="off" data-favoff="1">お気に入りを解除</button>':"")+'</div></div>'
-      + '<div class="choice" data-exclpanel="1" style="display:none"><div class="chlabel">候補外の理由を選んでください</div><div class="chips">'+["論外","エリア","道","高低差","金額","その他"].map(g=>'<button data-exclreason="'+g+'"'+(excluded[d.url]===g?' class="cur"':"")+'>'+g+'</button>').join("")+(hasEx(d.url)?'<button class="off" data-excloff="1">候補外を解除</button>':"")+'</div></div>'
+      + '<div class="choice" data-exclpanel="1" style="display:none"><div class="chlabel">候補外の理由を選んでください</div><div class="chips">'+["論外","エリア","道","高低差","金額","在庫数","その他"].map(g=>'<button data-exclreason="'+g+'"'+(excluded[d.url]===g?' class="cur"':"")+'>'+g+'</button>').join("")+(hasEx(d.url)?'<button class="off" data-excloff="1">候補外を解除</button>':"")+'</div></div>'
       + '<div class="src">'+d.source+'</div>'
       + '<div class="actions"><a class="open" href="'+d.url+'" target="_blank" rel="noopener">物件ページを開く</a>'
       + (d.lat ? '<a class="mapbtn" href="https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lng+'" target="_blank" rel="noopener">📍地図</a>' : '<a class="mapbtn" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('熊本県熊本市'+d.addr)+'" target="_blank" rel="noopener">📍地図（目安）</a>')
@@ -325,7 +325,7 @@ SITES.filter(x => DATA.some(d => sitesOf(d).includes(x))).forEach(x => { const o
 [...new Set(DATA.flatMap(companiesOf))].sort().forEach(c => { const o = document.createElement("option"); o.textContent = c; $("companySel").appendChild(o); });
 const latestDate = DATA.reduce((a,d)=> d.date>a?d.date:a, "");
 const fmtMD = s => Number(s.slice(5,7))+"月"+Number(s.slice(8,10))+"日";
-$("verInfo").textContent = "v1.6.11／全"+DATA.length+"件（"+fmtMD(latestDate)+"時点）";
+$("verInfo").textContent = "v1.6.12／全"+DATA.length+"件（"+fmtMD(latestDate)+"時点）";
 $("ftPin").textContent = DATA.filter(d=>d.lat).length;
 $("ftNoPin").textContent = DATA.filter(d=>!d.lat).length;
 $("ftLatest").textContent = fmtMD(latestDate);
