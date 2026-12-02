@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>熊本土地リスト v1.6.14</title>
+<title>熊本土地リスト v1.6.15</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2e6b30">
 <link rel="icon" href="./icons/icon-192.png">
@@ -75,19 +75,19 @@
   button.memobtn { flex:0 0 46px; font-size:11.5px; padding:0 1px; font-weight:bold; background:#fff; color:#2e6b30; border:1.5px solid #2e6b30; border-radius:9px; }
   .actions { display:flex; gap:5px; margin-top:9px; align-items:stretch; }
 .actions a, .actions button { min-width:0; }
-  a.open { flex:1.4 1 0; min-width:0; text-align:center; background:#2e6b30; color:#fff; text-decoration:none; padding:10px 2px; border-radius:9px; font-size:12.5px; font-weight:bold; white-space:nowrap; }
-  a.mapbtn { flex:.7 1 0; min-width:0; text-align:center; background:#fff; color:#2e6b30; border:1.5px solid #2e6b30; text-decoration:none; padding:10px 2px; border-radius:9px; font-size:12.5px; font-weight:bold; white-space:nowrap; }
-a.mapbtn.radar { flex:1.05 1 0; font-size:11px; padding:10px 0; }
+  a.open { flex:1.25 1 0; min-width:0; text-align:center; background:#2e6b30; color:#fff; text-decoration:none; padding:10px 2px; border-radius:9px; font-size:11.5px; font-weight:bold; white-space:nowrap; }
+  a.mapbtn { flex:.6 1 0; min-width:0; text-align:center; background:#fff; color:#2e6b30; border:1.5px solid #2e6b30; text-decoration:none; padding:10px 2px; border-radius:9px; font-size:11.5px; font-weight:bold; white-space:nowrap; }
+a.mapbtn.radar { flex:1.25 1 0; font-size:10px; padding:10px 0; letter-spacing:-0.02em; }
   button.fav { flex:0 0 36px; width:36px; font-size:17px; background:#fff; border:1px solid #ccc; border-radius:9px; }
   button.fav.on { background:#fff3bf; border-color:#f08c00; }
   footer { font-size:12px; color:#666; padding:12px 14px 20px; line-height:1.7; }
-@media (max-width:380px){ a.open{font-size:11.5px;} a.mapbtn{font-size:11.5px;} a.mapbtn.radar{font-size:10.5px;} }
+@media (max-width:380px){ a.open{font-size:11px;} a.mapbtn{font-size:11px;} a.mapbtn.radar{font-size:9.5px;} }
 </style>
 </head>
 <body>
 <header>
   <h1>熊本土地リスト</h1>
-  <span class="ver" id="verInfo">v1.6.14</span>
+  <span class="ver" id="verInfo">v1.6.15</span>
 </header>
 <div class="bar">
   <button class="toggle" id="toggleBtn">🔍 検索・絞り込み</button>
@@ -328,7 +328,7 @@ SITES.filter(x => DATA.some(d => sitesOf(d).includes(x))).forEach(x => { const o
 [...new Set(DATA.flatMap(companiesOf))].sort().forEach(c => { const o = document.createElement("option"); o.textContent = c; $("companySel").appendChild(o); });
 const latestDate = DATA.reduce((a,d)=> d.date>a?d.date:a, "");
 const fmtMD = s => Number(s.slice(5,7))+"月"+Number(s.slice(8,10))+"日";
-$("verInfo").textContent = "v1.6.14／全"+DATA.length+"件（"+fmtMD(latestDate)+"時点）";
+$("verInfo").textContent = "v1.6.15／全"+DATA.length+"件（"+fmtMD(latestDate)+"時点）";
 $("ftPin").textContent = DATA.filter(d=>d.lat).length;
 $("ftNoPin").textContent = DATA.filter(d=>!d.lat).length;
 $("ftLatest").textContent = fmtMD(latestDate);
