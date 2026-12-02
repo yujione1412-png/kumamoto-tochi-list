@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>熊本土地リスト v1.6.13</title>
+<title>熊本土地リスト v1.6.14</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2e6b30">
 <link rel="icon" href="./icons/icon-192.png">
@@ -72,19 +72,22 @@
   .chips button { padding:8px 12px; border-radius:20px; border:1.5px solid #2e6b30; background:#fff; color:#2e6b30; font-size:13.5px; font-weight:bold; }
   .chips button.cur { background:#2e6b30; color:#fff; }
   .chips button.off { border-color:#aaa; color:#666; }
-  button.memobtn { flex:0 0 58px; font-size:12.5px; font-weight:bold; background:#fff; color:#2e6b30; border:1.5px solid #2e6b30; border-radius:9px; }
-  .actions { display:flex; gap:7px; margin-top:9px; align-items:stretch; }
-  a.open { flex:2 1 0; text-align:center; background:#2e6b30; color:#fff; text-decoration:none; padding:10px 6px; border-radius:9px; font-size:13.5px; font-weight:bold; white-space:nowrap; }
-  a.mapbtn { flex:1 1 0; text-align:center; background:#fff; color:#2e6b30; border:1.5px solid #2e6b30; text-decoration:none; padding:10px 6px; border-radius:9px; font-size:13.5px; font-weight:bold; white-space:nowrap; }
-  button.fav { flex:0 0 44px; width:44px; font-size:19px; background:#fff; border:1px solid #ccc; border-radius:9px; }
+  button.memobtn { flex:0 0 46px; font-size:11.5px; padding:0 1px; font-weight:bold; background:#fff; color:#2e6b30; border:1.5px solid #2e6b30; border-radius:9px; }
+  .actions { display:flex; gap:5px; margin-top:9px; align-items:stretch; }
+.actions a, .actions button { min-width:0; }
+  a.open { flex:1.4 1 0; min-width:0; text-align:center; background:#2e6b30; color:#fff; text-decoration:none; padding:10px 2px; border-radius:9px; font-size:12.5px; font-weight:bold; white-space:nowrap; }
+  a.mapbtn { flex:.7 1 0; min-width:0; text-align:center; background:#fff; color:#2e6b30; border:1.5px solid #2e6b30; text-decoration:none; padding:10px 2px; border-radius:9px; font-size:12.5px; font-weight:bold; white-space:nowrap; }
+a.mapbtn.radar { flex:1.05 1 0; font-size:11px; padding:10px 0; }
+  button.fav { flex:0 0 36px; width:36px; font-size:17px; background:#fff; border:1px solid #ccc; border-radius:9px; }
   button.fav.on { background:#fff3bf; border-color:#f08c00; }
   footer { font-size:12px; color:#666; padding:12px 14px 20px; line-height:1.7; }
+@media (max-width:380px){ a.open{font-size:11.5px;} a.mapbtn{font-size:11.5px;} a.mapbtn.radar{font-size:10.5px;} }
 </style>
 </head>
 <body>
 <header>
   <h1>熊本土地リスト</h1>
-  <span class="ver" id="verInfo">v1.6.13</span>
+  <span class="ver" id="verInfo">v1.6.14</span>
 </header>
 <div class="bar">
   <button class="toggle" id="toggleBtn">🔍 検索・絞り込み</button>
@@ -247,7 +250,7 @@ function render(){
       + '<div class="src">'+d.source+'</div>'
       + '<div class="actions"><a class="open" href="'+d.url+'" target="_blank" rel="noopener">物件ページを開く</a>'
       + (d.lat ? '<a class="mapbtn" href="https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lng+'" target="_blank" rel="noopener">📍地図</a>' : '<a class="mapbtn" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('熊本県熊本市'+d.addr)+'" target="_blank" rel="noopener">📍地図（目安）</a>')
-      + (d.lat ? '<a class="mapbtn" href="https://school-rader.vercel.app/?lat='+d.lat+'&lng='+d.lng+'&label='+encodeURIComponent(d.addr)+'" target="_blank" rel="noopener">🏫校区レーダー</a>' : '')
+      + (d.lat ? '<a class="mapbtn radar" href="https://school-rader.vercel.app/?lat='+d.lat+'&lng='+d.lng+'&label='+encodeURIComponent(d.addr)+'" target="_blank" rel="noopener">🏫校区レーダー</a>' : '')
       + '<button class="memobtn" data-memoopen="1">📝メモ</button>'
       + '<button class="fav'+(hasFav(d.url)?" on":"")+'" data-url="'+d.url+'">'+(hasFav(d.url)?"★":"☆")+'</button></div></div>';
   }).join("");
@@ -325,7 +328,7 @@ SITES.filter(x => DATA.some(d => sitesOf(d).includes(x))).forEach(x => { const o
 [...new Set(DATA.flatMap(companiesOf))].sort().forEach(c => { const o = document.createElement("option"); o.textContent = c; $("companySel").appendChild(o); });
 const latestDate = DATA.reduce((a,d)=> d.date>a?d.date:a, "");
 const fmtMD = s => Number(s.slice(5,7))+"月"+Number(s.slice(8,10))+"日";
-$("verInfo").textContent = "v1.6.13／全"+DATA.length+"件（"+fmtMD(latestDate)+"時点）";
+$("verInfo").textContent = "v1.6.14／全"+DATA.length+"件（"+fmtMD(latestDate)+"時点）";
 $("ftPin").textContent = DATA.filter(d=>d.lat).length;
 $("ftNoPin").textContent = DATA.filter(d=>!d.lat).length;
 $("ftLatest").textContent = fmtMD(latestDate);
