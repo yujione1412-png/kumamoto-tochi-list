@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>熊本土地リスト v1.6.20</title>
+<title>熊本土地リスト v1.6.21</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2e6b30">
 <link rel="icon" href="./icons/icon-192.png">
@@ -90,7 +90,7 @@ a.mapbtn.radar { flex:1.25 1 0; font-size:10px; padding:10px 0; letter-spacing:-
 <body>
 <header>
   <h1>熊本土地リスト</h1>
-  <span class="ver" id="verInfo">v1.6.20</span>
+  <span class="ver" id="verInfo">v1.6.21</span>
 </header>
 <div class="bar">
   <button class="toggle" id="toggleBtn">🔍 検索・絞り込み</button>
@@ -117,7 +117,7 @@ a.mapbtn.radar { flex:1.25 1 0; font-size:10px; padding:10px 0; letter-spacing:-
   </div>
   <div class="row" style="margin-top:8px;">
     <select id="siteSel"><option value="">掲載サイト：すべて</option></select>
-    <select id="companySel"><option value="">掲載会社：すべて</option></select>
+    <input type="text" id="companyQ" list="companyList" placeholder="掲載会社名で検索（部分一致・例：コスギ）" style="flex:1; min-width:0; padding:8px; font-size:15px; border:1px solid #bbb; border-radius:8px; margin:0;"><datalist id="companyList"></datalist>
   </div>
   <div class="row" style="margin-top:8px;">
     <select id="favDeg"><option value="">候補の度合い：すべて</option><option>大</option><option>まぁまぁ</option><option>ワンチャン</option><option>金額次第</option><option>要確認</option></select>
@@ -185,7 +185,7 @@ function activeTxt(){
   if($("favDeg").value) t.push("候補の度合い："+$("favDeg").value);
   if($("exReason").value) t.push("候補外の理由："+$("exReason").value);
   if($("siteSel").value) t.push("掲載サイト："+$("siteSel").value);
-  if($("companySel").value) t.push("掲載会社："+$("companySel").value);
+  if($("companyQ").value.trim()) t.push("掲載会社："+$("companyQ").value.trim());
   if($("nearSchool").checked) t.push("小学校1km以内");
   if($("fresh").value) t.push("新着"+$("fresh").value+"日以内");
   if($("maxArea").value) t.push("面積"+$("maxArea").value+"㎡以下");
@@ -217,7 +217,7 @@ function render(){
     if($("favDeg").value && favs[d.url] !== $("favDeg").value) return false;
     if($("exReason").value && excluded[d.url] !== $("exReason").value) return false;
     if($("siteSel").value && !sitesOf(d).includes($("siteSel").value)) return false;
-    if($("companySel").value && !companiesOf(d).includes($("companySel").value)) return false;
+    if($("companyQ").value.trim() && !(d.source || "").includes($("companyQ").value.trim())) return false;
     if($("nearSchool").checked && !(d.school && d.school.em != null && d.school.em <= 1000)) return false;
     return true;
   });
@@ -338,21 +338,21 @@ $("toggleBtn").addEventListener("click", () => $("panel").classList.toggle("open
 $("clearBtn").addEventListener("click", () => {
   $("q").value=""; $("ward").value=""; $("lots").value=""; $("fresh").value="";
   $("maxArea").value=""; $("maxUnit").value="";
-  $("siteSel").value=""; $("companySel").value=""; $("favDeg").value=""; $("exReason").value="";
+  $("siteSel").value=""; $("companyQ").value=""; $("favDeg").value=""; $("exReason").value="";
   ["onlyRank","onlyFav","onlyCut","onlyUsed","nearSchool","showExcluded","showEnded","onlyEnded"].forEach(id => $(id).checked=false); $("showOutside").checked=true;
   render();
 });
-["q","ward","lots","sort","fresh","maxArea","maxUnit","siteSel","companySel","favDeg","exReason","onlyRank","onlyFav","onlyCut","onlyUsed","nearSchool","showOutside","showExcluded","showEnded","onlyEnded"].forEach(id => {
+["q","ward","lots","sort","fresh","maxArea","maxUnit","siteSel","companyQ","favDeg","exReason","onlyRank","onlyFav","onlyCut","onlyUsed","nearSchool","showOutside","showExcluded","showEnded","onlyEnded"].forEach(id => {
   $(id).addEventListener("input", render); $(id).addEventListener("change", render);
 });
 const SITES = ["アットホーム","SUUMO","ホームズ","Yahoo!不動産","41-23.com"];
 const sitesOf = d => SITES.filter(x => (d.source || "").includes(x));
 const companiesOf = d => { const out = []; (d.source || "").split("／").forEach(seg => { let t = seg.trim(); for(const x of SITES){ if(t.startsWith(x)){ t = t.slice(x.length).trim(); break; } } t = t.split("※")[0].trim(); if(t && !out.includes(t)) out.push(t); }); return out; };
 SITES.filter(x => DATA.some(d => sitesOf(d).includes(x))).forEach(x => { const o = document.createElement("option"); o.textContent = x; $("siteSel").appendChild(o); });
-[...new Set(DATA.flatMap(companiesOf))].sort().forEach(c => { const o = document.createElement("option"); o.textContent = c; $("companySel").appendChild(o); });
+[...new Set(DATA.flatMap(companiesOf))].sort((a,b)=>a.localeCompare(b,"ja")).forEach(c => { const o = document.createElement("option"); o.value = c; $("companyList").appendChild(o); });
 const latestDate = DATA.reduce((a,d)=> d.date>a?d.date:a, "");
 const fmtMD = s => Number(s.slice(5,7))+"月"+Number(s.slice(8,10))+"日";
-$("verInfo").textContent = "v1.6.20／全"+DATA.length+"件（"+fmtMD(latestDate)+"時点）";
+$("verInfo").textContent = "v1.6.21／全"+DATA.length+"件（"+fmtMD(latestDate)+"時点）";
 $("ftPin").textContent = DATA.filter(d=>d.lat).length;
 $("ftNoPin").textContent = DATA.filter(d=>!d.lat).length;
 $("ftLatest").textContent = fmtMD(latestDate);
